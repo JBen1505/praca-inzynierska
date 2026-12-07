@@ -628,11 +628,6 @@ app.delete('/api/questions/:id', auth, async (req: any, res) => {
 });
 
 const PORT = Number(process.env['PORT']) || 3000;
-app.listen(PORT, () => {
-  console.log(`Serwer działa pod adresem: http://localhost:${PORT}`);
-});
-
-const PORT = Number(process.env['PORT']) || 3000;
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Serwer działa na porcie: ${PORT}`);
 });
