@@ -13,7 +13,7 @@ export interface AuthUser {
 })
 export class Api {
   private http = inject(HttpClient);
-  private apiUrl = 'https://twoja-nazwa.onrender.com/api';
+  private apiUrl = 'https://platforma-backend-mvdq.onrender.com/api';
 
   currentUser = signal<AuthUser | null>(this.loadStoredUser());
 
