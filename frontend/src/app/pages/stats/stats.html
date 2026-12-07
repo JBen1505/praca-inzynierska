@@ -1,0 +1,108 @@
+<h4 class="fw-bold mb-4">Statystyki i postępy</h4>
+
+@if (overview()) {
+  <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+    <div class="col">
+      <div class="card border-0 shadow-sm text-center p-3 h-100">
+        <small class="text-muted">Passa nauki</small>
+        <h3 class="fw-bold text-warning mb-0 mt-1">{{ overview().summary.streakDays }} dni</h3>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card border-0 shadow-sm text-center p-3 h-100">
+        <small class="text-muted">Średnia w quizach</small>
+        <h3 class="fw-bold text-success mb-0 mt-1">{{ overview().summary.avgQuizScore }}%</h3>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card border-0 shadow-sm text-center p-3 h-100">
+        <small class="text-muted">Przerobione materiały</small>
+        <h3 class="fw-bold text-primary mb-0 mt-1">{{ overview().summary.totalItemsStudied }}</h3>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card border-0 shadow-sm text-center p-3 h-100">
+        <small class="text-muted">Ukończone sesje</small>
+        <h3 class="fw-bold mb-0 mt-1">{{ overview().summary.sessionsCount }}</h3>
+      </div>
+    </div>
+  </div>
+
+  @if (overview().summary.hardestDeck) {
+    <div class="alert bg-body-tertiary border d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+      <div>
+        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle me-2">Do powtórki</span>
+        Najniższa średnia skuteczność: <strong>{{ overview().summary.hardestDeck.name }}</strong>
+        ({{ overview().summary.hardestDeck.avgQuizScore }}%)
+      </div>
+      <a [routerLink]="['/quiz', overview().summary.hardestDeck.id]" class="btn btn-warning btn-sm text-white fw-semibold">
+        Powtórz test
+      </a>
+    </div>
+  }
+}
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="card-title fw-bold mb-0">Aktywność z ostatnich 7 dni</h6>
+          <span class="badge bg-body-secondary text-success border">Historia</span>
+        </div>
+        <canvas #activityChart></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="card-title fw-bold mb-0">Materiały według zestawów</h6>
+          <span class="badge bg-body-secondary text-primary border">Zasoby</span>
+        </div>
+        <canvas #subjectChart></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (overview()) {
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-3 p-md-4">
+      <h5 class="fw-bold mb-3">Ranking społeczności</h5>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr class="text-muted small">
+              <th>#</th>
+              <th>Użytkownik</th>
+              <th class="text-center">Przerobione</th>
+              <th class="text-center">Średnia quizów</th>
+              <th class="text-center">Passa</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of overview().leaderboard; track row.userId; let i = $index) {
+              <tr [class.table-active]="row.isMe">
+                <td class="fw-bold">{{ i + 1 }}</td>
+                <td>
+                  <a [routerLink]="['/profil', row.userId]" class="fw-semibold text-decoration-none">
+                    {{ row.username }}
+                  </a>
+                  @if (row.isMe) {
+                    <span class="badge bg-primary-subtle text-primary-emphasis ms-1">Ty</span>
+                  }
+                </td>
+                <td class="text-center fw-semibold">{{ row.totalItemsStudied }}</td>
+                <td class="text-center">{{ row.avgQuizScore }}%</td>
+                <td class="text-center">{{ row.streakDays }} dni</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}

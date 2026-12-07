@@ -1,0 +1,12 @@
+[data-bs-theme='light'] body {
+  background-color: #f5f7fa;
+}
+
+body {
+  transition: background-color 0.2s ease, color 0.2s ease;
+  overflow-x: hidden;
+}
+
+.offcanvas {
+  transition: transform 0.25s ease-in-out;
+}

@@ -1,0 +1,193 @@
+@if (loading()) {
+  <div class="text-center text-muted py-5">Ładowanie profilu...</div>
+} @else if (!profile()) {
+  <div class="alert bg-body-tertiary border text-center py-4">
+    Nie znaleziono wskazanego profilu użytkownika.
+  </div>
+} @else {
+  @if (message()) {
+    <div class="alert alert-success py-2">{{ message() }}</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-warning py-2">{{ errorMessage() }}</div>
+  }
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3 p-md-4">
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+            <h3 class="fw-bold mb-0">{{ profile().user.username }}</h3>
+            @if (profile().user.isMe) {
+              <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">Twój profil</span>
+            }
+          </div>
+          <small class="text-muted">Na platformie od: {{ formatDate(profile().user.createdAt) }}</small>
+        </div>
+
+        @if (profile().user.isMe && !editing()) {
+          <button class="btn btn-outline-primary btn-sm fw-semibold" (click)="editing.set(true)">
+            Edytuj profil
+          </button>
+        }
+      </div>
+
+      @if (editing()) {
+        <div class="mt-4 pt-3 border-top">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Nazwa użytkownika</label>
+            <input type="text" class="form-control" [(ngModel)]="editUsername" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">O mnie / zainteresowania</label>
+            <textarea
+              class="form-control"
+              rows="3"
+              placeholder="Napisz krótko, czego się uczysz lub jakie zestawy tworzysz..."
+              [(ngModel)]="editBio"
+            ></textarea>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-success btn-sm px-4 fw-semibold" (click)="saveProfile()">Zapisz zmiany</button>
+            <button class="btn btn-outline-secondary btn-sm" (click)="editing.set(false)">Anuluj</button>
+          </div>
+        </div>
+      } @else if (profile().user.bio) {
+        <p class="mt-3 mb-0 text-body">{{ profile().user.bio }}</p>
+      } @else {
+        <p class="mt-3 mb-0 text-muted small fst-italic">Brak opisu profilowego.</p>
+      }
+
+      <div class="row row-cols-2 row-cols-md-4 g-2 mt-4 pt-3 border-top text-center">
+        <div class="col">
+          <div class="p-2 rounded bg-body-tertiary">
+            <small class="text-muted d-block">Publiczne talie</small>
+            <span class="fs-5 fw-bold">{{ profile().stats.publicDecksCount }}</span>
+          </div>
+        </div>
+        <div class="col">
+          <div class="p-2 rounded bg-body-tertiary">
+            <small class="text-muted d-block">Pobrania zestawów</small>
+            <span class="fs-5 fw-bold text-success">{{ profile().stats.totalDownloads }}</span>
+          </div>
+        </div>
+        <div class="col">
+          <div class="p-2 rounded bg-body-tertiary">
+            <small class="text-muted d-block">Średnia w quizach</small>
+            <span class="fs-5 fw-bold text-primary">{{ profile().stats.avgQuizScore }}%</span>
+          </div>
+        </div>
+        <div class="col">
+          <div class="p-2 rounded bg-body-tertiary">
+            <small class="text-muted d-block">Passa nauki</small>
+            <span class="fs-5 fw-bold text-warning">{{ profile().stats.streakDays }} dni</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (!profile().user.isMe) {
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-3 p-md-4">
+        <h5 class="fw-bold mb-3">Porównanie wyników: Ty vs {{ profile().user.username }}</h5>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr class="text-muted small">
+                <th>Wskaźnik</th>
+                <th class="text-center">Ty</th>
+                <th class="text-center">{{ profile().user.username }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Przerobione pytania i fiszki</td>
+                <td class="text-center fw-bold" [class.text-success]="profile().myStats.totalItemsStudied > profile().stats.totalItemsStudied">
+                  {{ profile().myStats.totalItemsStudied }}
+                </td>
+                <td class="text-center fw-bold" [class.text-success]="profile().stats.totalItemsStudied > profile().myStats.totalItemsStudied">
+                  {{ profile().stats.totalItemsStudied }}
+                </td>
+              </tr>
+              <tr>
+                <td>Średni wynik w quizach</td>
+                <td class="text-center fw-bold" [class.text-success]="profile().myStats.avgQuizScore > profile().stats.avgQuizScore">
+                  {{ profile().myStats.avgQuizScore }}%
+                </td>
+                <td class="text-center fw-bold" [class.text-success]="profile().stats.avgQuizScore > profile().myStats.avgQuizScore">
+                  {{ profile().stats.avgQuizScore }}%
+                </td>
+              </tr>
+              <tr>
+                <td>Ukończone sesje nauki</td>
+                <td class="text-center fw-bold" [class.text-success]="profile().myStats.sessionsCount > profile().stats.sessionsCount">
+                  {{ profile().myStats.sessionsCount }}
+                </td>
+                <td class="text-center fw-bold" [class.text-success]="profile().stats.sessionsCount > profile().myStats.sessionsCount">
+                  {{ profile().stats.sessionsCount }}
+                </td>
+              </tr>
+              <tr>
+                <td>Aktualna passa (dni z rzędu)</td>
+                <td class="text-center fw-bold" [class.text-success]="profile().myStats.streakDays > profile().stats.streakDays">
+                  {{ profile().myStats.streakDays }}
+                </td>
+                <td class="text-center fw-bold" [class.text-success]="profile().stats.streakDays > profile().myStats.streakDays">
+                  {{ profile().stats.streakDays }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  <h5 class="fw-bold mb-3">Opublikowane zestawy użytkownika</h5>
+
+  <div class="row row-cols-1 row-cols-md-2 g-3">
+    @for (deck of profile().publicDecks; track deck.id) {
+      <div class="col">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title fw-bold mb-3">{{ deck.name }}</h5>
+
+            <div class="d-flex gap-2 mb-4 mt-auto flex-wrap">
+              <span class="badge bg-body-secondary text-body border fw-normal px-2 py-1">
+                {{ deck.flashcardsCount }} fiszek
+              </span>
+              <span class="badge bg-body-secondary text-body border fw-normal px-2 py-1">
+                {{ deck.questionsCount }} pytań quizu
+              </span>
+              <span class="badge bg-body-secondary text-body border fw-normal px-2 py-1">
+                Pobrano: {{ deck.downloadsCount }}x
+              </span>
+            </div>
+
+            @if (deck.isOwn) {
+              <button class="btn btn-outline-secondary btn-sm w-100 py-2" disabled>
+                Twój opublikowany zestaw
+              </button>
+            } @else if (deck.alreadyDownloaded) {
+              <button class="btn btn-outline-success btn-sm w-100 py-2" disabled>
+                Masz już w swoich taliach
+              </button>
+            } @else {
+              <button class="btn btn-success btn-sm w-100 fw-semibold py-2" (click)="downloadDeck(deck.id)">
+                Pobierz na swoje konto
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <div class="col-12">
+        <div class="alert bg-body-tertiary border text-center text-muted py-4">
+          Ten użytkownik nie udostępnił jeszcze żadnych publicznych zestawów.
+        </div>
+      </div>
+    }
+  </div>
+}

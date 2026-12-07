@@ -1,0 +1,83 @@
+@if (loading()) {
+  <div class="text-center text-muted py-5">Ładowanie pytań testowych...</div>
+} @else if (questions().length === 0) {
+  <div class="card border-0 shadow-sm text-center p-4">
+    <h5 class="mb-3">Ten przedmiot nie ma jeszcze pytań quizowych</h5>
+    <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+      <a routerLink="/edytor" class="btn btn-primary">Dodaj pytania w Edytorze</a>
+      <a routerLink="/" class="btn btn-outline-secondary">Wróć do pulpitu</a>
+    </div>
+  </div>
+} @else if (finished()) {
+  <div class="card border-0 shadow-sm text-center p-4 p-md-5">
+    <h3 class="text-success mb-2">Test zakończony!</h3>
+    <h1 class="display-4 fw-bold text-primary my-3">{{ scorePercent() }}%</h1>
+    <p class="text-muted mb-3">
+      Poprawne odpowiedzi za pierwszym razem: {{ correctCount() }} z {{ initialCount() }}
+      &middot; Łączny czas: {{ totalSeconds() }} s
+    </p>
+
+    @if (benchmark()) {
+      <div class="alert bg-body-tertiary border mx-auto mb-4" style="max-width: 480px;">
+        <div class="fw-semibold mb-1">Porównanie ze społecznością</div>
+        <div class="small text-muted">
+          Średni wynik dla tego zestawu: <strong>{{ benchmark().avgScorePercent }}%</strong>
+          (liczba podejść: {{ benchmark().attemptsCount }})
+          @if (benchmark().avgSecondsPerItem > 0) {
+            &middot; Średnie tempo: <strong>{{ benchmark().avgSecondsPerItem }} s / pytanie</strong>
+          }
+        </div>
+      </div>
+    }
+
+    <div>
+      <a routerLink="/" class="btn btn-primary px-4">Wróć do moich talii</a>
+    </div>
+  </div>
+} @else {
+  <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-wrap">
+    <a routerLink="/" class="btn btn-outline-secondary btn-sm">&larr; Wróć</a>
+    <span class="fw-semibold small">Pytanie {{ currentIndex() + 1 }} / {{ questions().length }}</span>
+    <span class="badge bg-body-secondary text-body border">Czas: {{ formattedTime() }}</span>
+  </div>
+
+  <div class="card border-0 shadow-sm p-3 p-md-4">
+    <div class="card-body px-1 px-sm-3">
+      <h5 class="fw-bold mb-4">{{ questions()[currentIndex()].question }}</h5>
+
+      <div class="d-grid gap-2">
+        @for (opt of [
+          { key: 'A', text: questions()[currentIndex()].optionA },
+          { key: 'B', text: questions()[currentIndex()].optionB },
+          { key: 'C', text: questions()[currentIndex()].optionC },
+          { key: 'D', text: questions()[currentIndex()].optionD }
+        ]; track opt.key) {
+          <button
+            type="button"
+            class="btn text-start p-3 border"
+            [class.btn-outline-secondary]="!selectedOption() || (selectedOption() && opt.key !== questions()[currentIndex()].correctOption && selectedOption() !== opt.key)"
+            [class.btn-success]="selectedOption() && opt.key === questions()[currentIndex()].correctOption"
+            [class.btn-danger]="selectedOption() === opt.key && opt.key !== questions()[currentIndex()].correctOption"
+            (click)="selectOption(opt.key)"
+          >
+            <strong>{{ opt.key }}.</strong> {{ opt.text }}
+          </button>
+        }
+      </div>
+
+      @if (willRepeat()) {
+        <div class="alert alert-warning mt-3 mb-0 py-2 small">
+          Błędna odpowiedź lub długi czas namysłu (powyżej 15 s) — to pytanie pojawi się ponownie pod koniec testu.
+        </div>
+      }
+
+      @if (selectedOption()) {
+        <div class="d-grid d-sm-flex justify-content-sm-end mt-4">
+          <button class="btn btn-primary px-4 py-2" (click)="nextQuestion()">
+            Następne pytanie &rarr;
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}

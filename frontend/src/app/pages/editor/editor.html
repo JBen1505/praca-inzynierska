@@ -1,0 +1,147 @@
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body p-3 p-md-4">
+    <h4 class="card-title fw-bold mb-3">Edytor materiałów</h4>
+
+    @if (message()) {
+      <div class="alert alert-success py-2">{{ message() }}</div>
+    }
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Wybierz przedmiot</label>
+      <select class="form-select" [ngModel]="selectedDeckId" (ngModelChange)="onDeckChange($event)">
+        @for (deck of decks(); track deck.id) {
+          <option [ngValue]="deck.id">{{ deck.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="d-grid d-sm-flex gap-2 mb-4">
+      <button
+        type="button"
+        class="btn flex-fill"
+        [class.btn-primary]="mode() === 'flashcard'"
+        [class.btn-outline-primary]="mode() !== 'flashcard'"
+        (click)="switchMode('flashcard')"
+      >
+        Fiszki ({{ flashcards().length }})
+      </button>
+      <button
+        type="button"
+        class="btn flex-fill"
+        [class.btn-primary]="mode() === 'quiz'"
+        [class.btn-outline-primary]="mode() !== 'quiz'"
+        (click)="switchMode('quiz')"
+      >
+        Pytania quizowe A-D ({{ questions().length }})
+      </button>
+    </div>
+
+    @if (mode() === 'flashcard') {
+      <h6 class="fw-bold mb-3">
+        {{ editingFlashcardId() ? 'Edytuj wybraną fiszkę' : 'Dodaj nową fiszkę' }}
+      </h6>
+      <div class="mb-3">
+        <label class="form-label">Przód (pytanie)</label>
+        <input type="text" class="form-control" placeholder="np. Czym jest klucz główny?" [(ngModel)]="front" />
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Tył (odpowiedź)</label>
+        <textarea class="form-control" rows="3" placeholder="np. Unikalny identyfikator rekordu" [(ngModel)]="back"></textarea>
+      </div>
+      <div class="d-flex flex-column flex-sm-row gap-2">
+        <button class="btn btn-success flex-fill fw-semibold py-2" (click)="saveFlashcard()">
+          {{ editingFlashcardId() ? 'Zapisz zmiany' : 'Zapisz fiszkę' }}
+        </button>
+        @if (editingFlashcardId()) {
+          <button class="btn btn-outline-secondary py-2" (click)="cancelEdit()">Anuluj</button>
+        }
+      </div>
+    } @else {
+      <h6 class="fw-bold mb-3">
+        {{ editingQuestionId() ? 'Edytuj wybrane pytanie' : 'Dodaj nowe pytanie quizowe' }}
+      </h6>
+      <div class="mb-3">
+        <label class="form-label">Treść pytania</label>
+        <input type="text" class="form-control" placeholder="np. Która klauzula filtruje grupy w SQL?" [(ngModel)]="question" />
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-12 col-md-6">
+          <input type="text" class="form-control" placeholder="Odpowiedź A" [(ngModel)]="optionA" />
+        </div>
+        <div class="col-12 col-md-6">
+          <input type="text" class="form-control" placeholder="Odpowiedź B" [(ngModel)]="optionB" />
+        </div>
+        <div class="col-12 col-md-6">
+          <input type="text" class="form-control" placeholder="Odpowiedź C" [(ngModel)]="optionC" />
+        </div>
+        <div class="col-12 col-md-6">
+          <input type="text" class="form-control" placeholder="Odpowiedź D" [(ngModel)]="optionD" />
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Poprawna odpowiedź</label>
+        <select class="form-select" [(ngModel)]="correctOption">
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+        </select>
+      </div>
+      <div class="d-flex flex-column flex-sm-row gap-2">
+        <button class="btn btn-success flex-fill fw-semibold py-2" (click)="saveQuestion()">
+          {{ editingQuestionId() ? 'Zapisz zmiany' : 'Zapisz pytanie quizowe' }}
+        </button>
+        @if (editingQuestionId()) {
+          <button class="btn btn-outline-secondary py-2" (click)="cancelEdit()">Anuluj</button>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+@if (mode() === 'flashcard') {
+  <h5 class="fw-bold mb-3">Zapisane fiszki w tym przedmiocie</h5>
+  @for (card of flashcards(); track card.id) {
+    <div class="card border-0 shadow-sm mb-2">
+      <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3">
+        <div>
+          <div class="fw-semibold">{{ card.front }}</div>
+          <div class="text-muted small mt-1">{{ card.back }}</div>
+        </div>
+        <div class="d-flex gap-2 flex-shrink-0 w-100 w-sm-auto justify-content-end">
+          <button class="btn btn-outline-primary btn-sm" (click)="startEditFlashcard(card)">Edytuj</button>
+          <button class="btn btn-outline-danger btn-sm" (click)="removeFlashcard(card.id)">Usuń</button>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <div class="alert bg-body-tertiary border text-center text-muted">
+      Brak fiszek w wybranym przedmiocie. Dodaj pierwszą fiszkę powyżej.
+    </div>
+  }
+} @else {
+  <h5 class="fw-bold mb-3">Zapisane pytania quizowe w tym przedmiocie</h5>
+  @for (item of questions(); track item.id) {
+    <div class="card border-0 shadow-sm mb-2">
+      <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3">
+        <div>
+          <div class="fw-semibold mb-1">{{ item.question }}</div>
+          <div class="small text-muted">
+            A: {{ item.optionA }} &middot; B: {{ item.optionB }} &middot; C: {{ item.optionC }} &middot; D: {{ item.optionD }}
+          </div>
+          <span class="badge bg-success-subtle text-success-emphasis mt-1">
+            Poprawna: {{ item.correctOption }}
+          </span>
+        </div>
+        <div class="d-flex gap-2 flex-shrink-0 w-100 w-sm-auto justify-content-end">
+          <button class="btn btn-outline-primary btn-sm" (click)="startEditQuestion(item)">Edytuj</button>
+          <button class="btn btn-outline-danger btn-sm" (click)="removeQuestion(item.id)">Usuń</button>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <div class="alert bg-body-tertiary border text-center text-muted">
+      Brak pytań quizowych w wybranym przedmiocie. Dodaj pierwsze pytanie powyżej.
+    </div>
+  }
+}

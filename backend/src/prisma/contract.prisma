@@ -1,0 +1,62 @@
+// use prisma-8
+
+model User {
+  id           Int            @id @default(autoincrement())
+  login        String         @unique
+  username     String
+  bio          String?
+  passwordHash String
+  decks        Deck[]
+  sessions     StudySession[]
+  createdAt    DateTime       @default(now()) @onCreate(now())
+}
+
+model Deck {
+  id             Int            @id @default(autoincrement())
+  name           String
+  isPublic       Boolean        @default(false)
+  isCloned       Boolean        @default(false)
+  originalAuthor String?
+  sourceDeckId   Int?
+  author         User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId       Int
+  flashcards     Flashcard[]
+  questions      QuizQuestion[]
+  sessions       StudySession[]
+  createdAt      DateTime       @default(now()) @onCreate(now())
+}
+
+model Flashcard {
+  id        Int      @id @default(autoincrement())
+  front     String
+  back      String
+  deck      Deck     @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  deckId    Int
+  createdAt DateTime @default(now()) @onCreate(now())
+}
+
+model QuizQuestion {
+  id            Int      @id @default(autoincrement())
+  question      String
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+  correctOption String
+  deck          Deck     @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  deckId        Int
+  createdAt     DateTime @default(now()) @onCreate(now())
+}
+
+model StudySession {
+  id              Int      @id @default(autoincrement())
+  type            String
+  scorePercent    Int
+  itemsCount      Int
+  durationSeconds Int
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          Int
+  deck            Deck     @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  deckId          Int
+  createdAt       DateTime @default(now()) @onCreate(now())
+}

@@ -1,0 +1,57 @@
+@if (loading()) {
+  <div class="text-center text-muted py-5">Ładowanie fiszek...</div>
+} @else if (cards().length === 0) {
+  <div class="card border-0 shadow-sm text-center p-4">
+    <h5 class="mb-3">Ten przedmiot nie ma jeszcze żadnych fiszek</h5>
+    <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+      <a routerLink="/edytor" class="btn btn-primary">Dodaj fiszki w Edytorze</a>
+      <a routerLink="/" class="btn btn-outline-secondary">Wróć do pulpitu</a>
+    </div>
+  </div>
+} @else if (finished()) {
+  <div class="card border-0 shadow-sm text-center p-4 p-md-5">
+    <h3 class="text-success mb-3">Sesja powtórek zakończona!</h3>
+    <p class="text-muted mb-4">Przerobiłeś wszystkie fiszki zaplanowane na tę sesję.</p>
+    <div>
+      <a routerLink="/" class="btn btn-primary px-4">Wróć do moich talii</a>
+    </div>
+  </div>
+} @else {
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <a routerLink="/" class="btn btn-outline-secondary btn-sm">&larr; Wróć</a>
+    <span class="text-muted small fw-semibold">Karta {{ currentIndex() + 1 }} z {{ cards().length }}</span>
+  </div>
+
+  <div class="card border-0 shadow-sm text-center p-3 p-md-4">
+    <div class="card-body px-1 px-sm-3">
+      <small class="text-uppercase text-muted fw-semibold">Pytanie</small>
+      <h4 class="my-4">{{ cards()[currentIndex()].front }}</h4>
+
+      @if (!showAnswer()) {
+        <button class="btn btn-primary px-4 py-2 mt-2 w-100 w-sm-auto" (click)="revealAnswer()">
+          Pokaż odpowiedź
+        </button>
+      } @else {
+        <hr class="my-4" />
+        <small class="text-uppercase text-success fw-semibold">Odpowiedź</small>
+        <h5 class="my-3 text-body">{{ cards()[currentIndex()].back }}</h5>
+
+        <p class="text-muted small mt-4 mb-2">Jak dobrze znałeś odpowiedź?</p>
+        <div class="row row-cols-2 row-cols-sm-4 g-2">
+          <div class="col">
+            <button class="btn btn-danger w-100 py-2 fw-semibold" (click)="rateCard('again')">Źle</button>
+          </div>
+          <div class="col">
+            <button class="btn btn-warning text-white w-100 py-2 fw-semibold" (click)="rateCard('hard')">Trudne</button>
+          </div>
+          <div class="col">
+            <button class="btn btn-primary w-100 py-2 fw-semibold" (click)="rateCard('good')">Dobrze</button>
+          </div>
+          <div class="col">
+            <button class="btn btn-success w-100 py-2 fw-semibold" (click)="rateCard('easy')">Łatwe</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
