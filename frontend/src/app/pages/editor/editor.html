@@ -42,11 +42,11 @@
       </h6>
       <div class="mb-3">
         <label class="form-label">Przód (pytanie)</label>
-        <input type="text" class="form-control" placeholder="np. Czym jest klucz główny?" [(ngModel)]="front" />
+        <input type="text" class="form-control" placeholder="Wpisz pytanie" [(ngModel)]="front" />
       </div>
       <div class="mb-3">
         <label class="form-label">Tył (odpowiedź)</label>
-        <textarea class="form-control" rows="3" placeholder="np. Unikalny identyfikator rekordu" [(ngModel)]="back"></textarea>
+        <textarea class="form-control" rows="3" placeholder="Wpisz odpowiedź" [(ngModel)]="back"></textarea>
       </div>
       <div class="d-flex flex-column flex-sm-row gap-2">
         <button class="btn btn-success flex-fill fw-semibold py-2" (click)="saveFlashcard()">
@@ -62,7 +62,7 @@
       </h6>
       <div class="mb-3">
         <label class="form-label">Treść pytania</label>
-        <input type="text" class="form-control" placeholder="np. Która klauzula filtruje grupy w SQL?" [(ngModel)]="question" />
+        <input type="text" class="form-control" placeholder="Wpisz pytanie" [(ngModel)]="question" />
       </div>
       <div class="row g-2 mb-3">
         <div class="col-12 col-md-6">
@@ -104,11 +104,11 @@
   @for (card of flashcards(); track card.id) {
     <div class="card border-0 shadow-sm mb-2">
       <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3">
-        <div>
+        <div class="flex-grow-1" style="min-width: 0;">
           <div class="fw-semibold">{{ card.front }}</div>
           <div class="text-muted small mt-1">{{ card.back }}</div>
         </div>
-        <div class="d-flex gap-2 flex-shrink-0 w-100 w-sm-auto justify-content-end">
+        <div class="d-flex gap-2 flex-shrink-0 align-self-end align-self-sm-start">
           <button class="btn btn-outline-primary btn-sm" (click)="startEditFlashcard(card)">Edytuj</button>
           <button class="btn btn-outline-danger btn-sm" (click)="removeFlashcard(card.id)">Usuń</button>
         </div>
@@ -124,7 +124,7 @@
   @for (item of questions(); track item.id) {
     <div class="card border-0 shadow-sm mb-2">
       <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3">
-        <div>
+        <div class="flex-grow-1" style="min-width: 0;">
           <div class="fw-semibold mb-1">{{ item.question }}</div>
           <div class="small text-muted">
             A: {{ item.optionA }} &middot; B: {{ item.optionB }} &middot; C: {{ item.optionC }} &middot; D: {{ item.optionD }}
@@ -133,7 +133,7 @@
             Poprawna: {{ item.correctOption }}
           </span>
         </div>
-        <div class="d-flex gap-2 flex-shrink-0 w-100 w-sm-auto justify-content-end">
+        <div class="d-flex gap-2 flex-shrink-0 align-self-end align-self-sm-start">
           <button class="btn btn-outline-primary btn-sm" (click)="startEditQuestion(item)">Edytuj</button>
           <button class="btn btn-outline-danger btn-sm" (click)="removeQuestion(item.id)">Usuń</button>
         </div>
